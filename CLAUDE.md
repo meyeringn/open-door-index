@@ -21,7 +21,7 @@ Nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can tak
 - Identity-first language ("Disabled residents"). Official names like "Mayor's Commission on People with Disabilities" stay verbatim. No em dashes in copy.
 - Copy that repeats numbers (README "What we found", lede, meta tags, "checked" dates) must match the data. `npm test` checks this.
 - Accessibility is a requirement: WCAG 2.2 AA, visible focus, status by text and symbol (never color alone), `role="status"` for messages (no `alert()`), no sideways scrolling at 390px, reduced motion respected.
-- No new frameworks, build tools, trackers, or CDNs without asking. GoatCounter (cookie-free) and Google Fonts are the only outside hosts.
+- No new frameworks, build tools, trackers, or CDNs without asking. GoatCounter (cookie-free) and Google Fonts are the only outside hosts, and the Content-Security-Policy meta tag in `index.html` enforces that. A new host needs adding there too.
 - English only for now. Spanish is planned and needs a native-speaker review of "Your rights" before launch.
 
 ## Workflow
