@@ -1,5 +1,7 @@
 # Open Door Index
 
+[![Open Door Index: Can every Philadelphian get in the room? Eleven rowhouse doors, one per public body, each open as wide as its count of nine access practices met.](og-image.png)](https://meyeringn.github.io/open-door-index/)
+
 **Can every Philadelphian get in the room?** A nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can take part in public meetings of City Council and ten city boards and commissions.
 
 🌐 **Live index:** https://meyeringn.github.io/open-door-index/
