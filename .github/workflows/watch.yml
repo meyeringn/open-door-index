@@ -1,0 +1,66 @@
+name: Watch sources for changes
+
+# Daily, and on demand from the Actions tab. Saves the readable text of every source and opens an
+# issue (label: source-changed) when one changes, so a person can re-read it. The robot never edits
+# a finding or the "checked" date. Snapshots are kept on the source-watch branch, so main and the
+# live site do not change. On pull requests it only fetches every source twice and reports.
+on:
+  schedule:
+    - cron: "47 11 * * *" # every day, 6:47 a.m. Eastern, after the link check
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/watch-sources.mjs", ".github/workflows/watch.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-watch
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fetch every source twice and report (saves nothing, opens no issues)
+        run: node scripts/watch-sources.mjs --dry-run
+
+  watch:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to save snapshots on the source-watch branch
+      issues: write   # to open source-changed issues
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Get saved snapshots from the source-watch branch
+        run: |
+          if git ls-remote --exit-code --heads origin source-watch >/dev/null; then
+            git fetch --depth 1 origin source-watch
+            git worktree add --detach .source-watch FETCH_HEAD
+          else
+            git worktree add --detach .source-watch
+            git -C .source-watch checkout --orphan source-watch
+            git -C .source-watch rm -rfq .
+          fi
+      - name: Compare every source with yesterday and open issues for changes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/watch-sources.mjs --dir .source-watch --issues
+      - name: Save new snapshots
+        if: always()
+        working-directory: .source-watch
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "No snapshots changed."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898288+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Source snapshots, $(date -u +%F)"
+          git push origin HEAD:refs/heads/source-watch

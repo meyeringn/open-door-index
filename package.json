@@ -9,7 +9,8 @@
     "test:browser": "python3 tests/smoke.py",
     "build:data": "node scripts/build-data.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "watch:sources": "node scripts/watch-sources.mjs"
   },
   "engines": {
     "node": ">=18"
