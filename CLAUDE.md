@@ -5,7 +5,8 @@ Nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can tak
 ## Commands
 - `npm test`: validates data, sources, dates, README stats, language, and color contrast. Must PASS before any commit.
 - `npm run build:data`: rewrites `data/open-door-index.csv` and `.json` from `data/bodies.js`, and writes the findings into `index.html` between `<!-- build:name -->` markers. Run after every data or `js/render.js` edit; `npm test` fails if any of them are stale. Never hand-edit inside the markers.
-- `npm run check:links`: checks every source still opens (needs network; runs weekly in Actions with `--archive` to save Internet Archive copies).
+- `npm run check:links`: checks every source still opens (needs network; runs daily in Actions, with `--archive` on Mondays to save Internet Archive copies).
+- `npm run watch:sources -- --dry-run`: fetches every source twice and reports whether its text is stable. Daily in Actions (`watch.yml`) it compares each source with the snapshot on the `source-watch` branch and opens a `source-changed` issue when one changes. Never write snapshots to `main`. A `source-changed` issue is a lead: read the page, then use the `update-finding` skill or close the issue. The watch never edits findings or `CHECKED_ISO`.
 - `npm run test:browser`: offline Playwright smoke test, axe-core scan, and no-JavaScript check at 1280px, 390px, and 320px (needs `pip install playwright && python -m playwright install chromium`, plus `npm install --no-save axe-core` for the axe scan). Add `SCREENSHOTS=shots` to save full-page screenshots, then look at them.
 
 ## Where things live
