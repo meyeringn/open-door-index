@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use the Open Door Index findings or data, please cite it as below. The data is CC BY 4.0 and the code is MIT."
+title: "Open Door Index: Public Meeting Accessibility in Philadelphia"
+abstract: "A nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can take part in public meetings of City Council and ten city boards and commissions, scored on nine access practices documented in each body's own published materials."
+authors:
+  - family-names: Meyering
+    given-names: Nico
+type: dataset
+license:
+  - CC-BY-4.0
+  - MIT
+url: "https://meyeringn.github.io/open-door-index/"
+repository-code: "https://github.com/meyeringn/open-door-index"
+keywords:
+  - disability rights
+  - public meetings
+  - civic participation
+  - accessibility
+  - open government
+  - Philadelphia
