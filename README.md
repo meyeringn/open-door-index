@@ -1,5 +1,7 @@
 # Open Door Index
 
+[![Tests and accessibility](https://github.com/meyeringn/open-door-index/actions/workflows/validate.yml/badge.svg)](https://github.com/meyeringn/open-door-index/actions/workflows/validate.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/open-door-index/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/open-door-index) [![License](https://img.shields.io/github/license/meyeringn/open-door-index)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/meyeringn/open-door-index?label=release)](https://github.com/meyeringn/open-door-index/releases/latest)
+
 [![Open Door Index: Can every Philadelphian get in the room? Eleven rowhouse doors, one per public body, each open as wide as its count of nine access practices met.](og-image.png)](https://meyeringn.github.io/open-door-index/)
 
 **Can every Philadelphian get in the room?** A nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can take part in public meetings of City Council and ten city boards and commissions.
