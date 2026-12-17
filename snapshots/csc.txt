@@ -1,5 +1,5 @@
 # https://www.phila.gov/departments/civil-service-commission/
-# saved 2026-12-16
+# saved 2026-12-17
 Skip to main content
 Home
 Civil Service Commission
@@ -27,35 +27,35 @@ Phone:
 Fax: (215) 686-2374
 Events
 Dec
-16
+22
+Event
+CSC Virtual Hearing
+10:00 am to 12:00 pm
+×
+Event
+CSC Virtual Hearing
+December 22, 2026
+10:00 am to 12:00 pm , 2 hours
+Dec
+23
 Event
 HR Director Meeting
 9:30 am to 10:00 am
 ×
 Event
 HR Director Meeting
-December 16, 2026
+December 23, 2026
 9:30 am to 10:00 am , 30 minutes
 Dec
-16
-Event
-Public Agenda
-10:00 am to 10:30 am
-×
-Event
-Public Agenda
-December 16, 2026
-10:00 am to 10:30 am , 30 minutes
-Dec
-16
+29
 Event
 CSC Virtual Hearing
-10:30 am to 12:30 pm
+10:00 am to 12:00 pm
 ×
 Event
 CSC Virtual Hearing
-December 16, 2026
-10:30 am to 12:30 pm , 2 hours
+December 29, 2026
+10:00 am to 12:00 pm , 2 hours
 See all events
 Resources
 Regulations issued by the Civil Service Commission.
