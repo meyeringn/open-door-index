@@ -1,3 +1,3 @@
 # https://philasd.primegov.com/Public/CompiledDocument?meetingTemplateId=1663&compileOutputType=1
-# saved 2026-12-11
-PDF file, 9343098 bytes, sha256 aea182fea9035bba54789f40cbd81fafc720e4c4109daeb6276e49dc77429bf9
+# saved 2026-12-22
+PDF file, 9519853 bytes, sha256 11cb2b1540446e369f3999a07fee0f4d88b36f54c8495151590fd9b8d8bf458f
