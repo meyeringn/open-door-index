@@ -1,5 +1,5 @@
 # https://www.phila.gov/departments/civil-service-commission/
-# saved 2026-12-22
+# saved 2026-12-23
 Skip to main content
 Home
 Civil Service Commission
@@ -35,16 +35,6 @@ Announced on: December 21, 2026
 Civil Service Commission
 Events
 Dec
-22
-Event
-CSC Virtual Hearing
-10:00 am to 12:00 pm
-×
-Event
-CSC Virtual Hearing
-December 22, 2026
-10:00 am to 12:00 pm , 2 hours
-Dec
 23
 Event
 HR Director Meeting
@@ -64,6 +54,16 @@ Event
 CSC Virtual Hearing
 December 29, 2026
 10:00 am to 12:00 pm , 2 hours
+Dec
+30
+Event
+HR Director Meeting
+9:30 am to 10:00 am
+×
+Event
+HR Director Meeting
+December 30, 2026
+9:30 am to 10:00 am , 30 minutes
 See all events
 Resources
 Regulations issued by the Civil Service Commission.
