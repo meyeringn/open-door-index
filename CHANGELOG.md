@@ -4,6 +4,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- City Council now meets the 24-hour agenda practice (5 of 9), using the Center for Philadelphia's Urban Future agenda watch log. The method section explains the new kind of evidence.
 - Pin every GitHub Action to an exact commit, add an OpenSSF Scorecard check, a standard row of README badges, and this changelog.
 
 ## [v1.2.0] - 2026-12-11
