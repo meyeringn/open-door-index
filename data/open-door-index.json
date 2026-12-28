@@ -70,6 +70,11 @@
       "url": "https://phila.legistar.com/Calendar.aspx",
       "archive": "https://web.archive.org/web/20261125/https://phila.legistar.com/Calendar.aspx"
     },
+    "council_watch": {
+      "title": "Center for Philadelphia's Urban Future: City Council agenda watch log",
+      "url": "https://github.com/phila-urban-future/council/blob/main/data/watch_log.csv",
+      "archive": "https://web.archive.org/web/20261125/https://github.com/phila-urban-future/council/blob/main/data/watch_log.csv"
+    },
     "council_agenda": {
       "title": "City Council agenda, November 19, 2026 (accessible web version)",
       "url": "https://phila.legistar.com/View.ashx?M=AADA&ID=1457594&GUID=7B28EACC-F1C2-409F-82DD-8CEB26FD22F3",
@@ -289,12 +294,13 @@
       "about": "Philadelphia's legislature. Stated meetings take public comment on bills and resolutions on the agenda.",
       "findings": {
         "agenda": {
-          "status": "partial",
-          "finding": "On November 25, 2026, the Legislative Information Center already had agendas posted for committee hearings on November 30. Advance posting of a Stated Meeting agenda was not yet observed.",
+          "status": "met",
+          "finding": "An independent log of Council's calendar first saw the agendas for the four Council sessions from November 12 to December 10, 2026 between 31 and 66 hours ahead. Council's site doesn't show posting times, so these come from the Center for Philadelphia's Urban Future.",
           "sources": [
+            "council_watch",
             "legistar"
           ],
-          "checked": "2026-11-25"
+          "checked": "2026-12-28"
         },
         "remote": {
           "status": "notfound",

@@ -20,7 +20,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 // Calendars list every upcoming meeting, so their text changes almost daily. The weekly and daily
 // link check still covers them; watching them would bury real changes in noise.
-const SKIP = new Set(['legistar', 'li_appeals']);
+// The Council agenda log grows on every check, so it is skipped for the same reason.
+const SKIP = new Set(['legistar', 'li_appeals', 'council_watch']);
 
 const ODI = loadData();
 const UA = 'Mozilla/5.0 (compatible; OpenDoorIndexSourceWatch/1.0; +https://github.com/meyeringn/open-door-index)';
