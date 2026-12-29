@@ -29,3 +29,8 @@ Nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can tak
 - Small, targeted edits. Don't regenerate whole files; that silently undoes earlier fixes.
 - After UI changes: `npm test`, `SCREENSHOTS=shots npm run test:browser`, look at both widths, then ask the `a11y-reviewer` agent to review the diff.
 - Ship through a branch and pull request. A push to `main` goes live on GitHub Pages.
+
+## Before you say it's done
+- A Stop hook (`.claude/hooks/tests-before-done.sh`) runs the tests when files have changed, and sends you back if they fail.
+- Show proof: the command you ran and its output, or a screenshot of the page. "All tests pass" isn't enough by itself.
+- Ask the `change-reviewer` agent to review the diff before you open a pull request.
