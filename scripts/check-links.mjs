@@ -9,16 +9,18 @@ import { loadData } from './load-data.mjs';
 const ARCHIVE = process.argv.includes('--archive');
 const { SOURCES } = loadData();
 const missing = [];
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = ['../index.html', '../es/index.html'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
 
-// Every source, plus every https link written by hand in index.html (not archive links, not the analytics host).
+// Every source, plus every https link written by hand in the English and Spanish pages (not archive links, not the analytics host).
 const links = new Map(Object.entries(SOURCES).map(([k, [title, url]]) => [url, `source "${k}": ${title}`]));
 for (const [, url] of html.matchAll(/href="(https:\/\/[^"]+)"/g)) {
   if (/web\.archive\.org|fonts\.(googleapis|gstatic)\.com|creativecommons\.org/.test(url)) continue;
   // Links to this repo's own files are checked on disk, so a new file in a pull request isn't "broken" before it merges.
   const own = url.match(/^https:\/\/github\.com\/meyeringn\/open-door-index\/blob\/main\/(.+)$/);
   if (own) { if (!existsSync(new URL(`../${own[1]}`, import.meta.url))) missing.push(`${own[1]} (linked from index.html)`); continue; }
-  if (!links.has(url)) links.set(url, 'link in index.html');
+  const page = url.match(/^https:\/\/meyeringn\.github\.io\/open-door-index\/(.*)$/);
+  if (page) { if (!existsSync(new URL(`../${page[1]}index.html`, import.meta.url))) missing.push(`${url} (linked from index.html)`); continue; }
+  if (!links.has(url)) links.set(url, 'link in index.html or es/index.html');
 }
 
 const UA = 'Mozilla/5.0 (compatible; OpenDoorIndexLinkCheck/1.0; +https://github.com/meyeringn/open-door-index)';

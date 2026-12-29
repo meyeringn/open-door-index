@@ -1,7 +1,9 @@
 // Open Door Index validator. Run with `npm test` (or `node tests/validate.mjs`).
 // No dependencies. Exits 1 if any check fails, so CI and Claude can both rely on it.
 import { readFileSync } from 'node:fs';
-import { loadData, rows, toCSV, toJSON, prerender, handWritten } from '../scripts/load-data.mjs';
+import { loadData, rows, toCSV, toJSON, prerender, handWritten, loadES } from '../scripts/load-data.mjs';
+import { buildSpanish } from '../scripts/build-es.mjs';
+import { PAIRS } from '../data/page-es.mjs';
 
 const root = new URL('..', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -59,6 +61,27 @@ if (fails.length === 0) { // only meaningful once the data itself is sound
   check(built === null || built === html, 'The findings written into index.html are out of date. Run `npm run build:data`.');
 }
 
+// ---------- 2b. Spanish page: complete, current, and the same facts ----------
+const ES = loadES();
+const dataText = new Set([...PRACTICES.map(p => p.name), ...Object.values(LABEL), ...BODIES.flatMap(b => [b.name, b.about, ...(b.note ? [b.note] : []), ...Object.values(b.p).map(f => f.t)])]);
+for (const t of dataText) check(ES[t], `data/es.js has no Spanish for: "${t}"`);
+if (fails.length === 0) {
+  let built = null;
+  try { built = buildSpanish(html, ODI); } catch (e) { fail(e.message); }
+  checks++;
+  check(built === null || built === read('es/index.html'), 'es/index.html is out of date. Run `npm run build:data`.');
+}
+// A translation may not change a number, date, or address. Months become numbers so the languages can be compared.
+const MES = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
+const facts = s => {
+  const t = s.replace(/<[^>]*>/g, ' ');
+  const months = [...t.matchAll(/\p{L}+/gu)].map(m => MES[m[0]]).filter(Boolean).map(m => `month ${m}`);
+  return JSON.stringify([...(t.match(/[\w.]+@[\w.]+\w/g) || []), ...(t.match(/\d+(?::\d+)?/g) || []), ...months].sort());
+};
+for (const [en, es] of [...Object.entries(ES), ...PAIRS]) check(facts(en) === facts(es), `The Spanish changes a number, date, or address:\n      EN ${en}\n      ES ${es}\n      ${facts(en)} vs ${facts(es)}`);
+const unused = Object.keys(ES).filter(t => !dataText.has(t));
+
 // ---------- 3. Copy that repeats the data stays in sync ----------
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -94,7 +117,7 @@ check(html.includes(`"dateModified":"${CHECKED_ISO}"`), `Dataset metadata (JSON-
 
 // ---------- 4. Language ----------
 const OFFICIAL = /(Mayor's )?(Commission|Office) (on|for) People with Disabilities/g;
-const copy = { 'index.html': html, 'data/bodies.js': dataSrc, 'js/app.js': app, 'js/render.js': read('js/render.js'), 'README.md': readme, 'ACCESSIBILITY.md': a11y,
+const copy = { 'index.html': html, 'data/bodies.js': dataSrc, 'js/app.js': app, 'js/render.js': read('js/render.js'), 'js/strings.js': read('js/strings.js'), 'data/es.js': read('data/es.js'), 'data/page-es.mjs': read('data/page-es.mjs'), 'es/index.html': read('es/index.html'), 'README.md': readme, 'ACCESSIBILITY.md': a11y,
   'CORRECTIONS.md': read('CORRECTIONS.md'), 'LICENSE-DATA.md': read('LICENSE-DATA.md'),
   '.github/ISSUE_TEMPLATE/correction.yml': read('.github/ISSUE_TEMPLATE/correction.yml'), '.github/ISSUE_TEMPLATE/accessibility.yml': read('.github/ISSUE_TEMPLATE/accessibility.yml') };
 for (const [file, text] of Object.entries(copy)) {
@@ -102,6 +125,14 @@ for (const [file, text] of Object.entries(copy)) {
   for (const bad of [/people with disabilit/i, /persons? with (a )?disabilit/i, /handicapped/i, /wheelchair[- ]bound/i, /confined to a wheelchair/i, /suffers? from/i, /special needs/i, /differently[- ]abled/i])
     check(!bad.test(t), `${file}: use identity-first language (found ${bad}). Official names are allowed.`);
   check(!text.includes('—'), `${file}: avoid em dashes in copy`);
+}
+
+// The same rule in Spanish: "personas discapacitadas". The City's own names are allowed.
+const OFICIAL = /(Comisión de la Alcaldía sobre|Oficina para) Personas con Discapacidades|Ley sobre Estadounidenses con Discapacidades/g;
+for (const file of ['data/es.js', 'data/page-es.mjs', 'js/strings.js', 'es/index.html']) {
+  const t = copy[file].replace(OFICIAL, '');
+  for (const bad of [/con (una )?discapacidad/i, /minusválid/i, /inválid/i, /lisiad/i, /sordomud/i, /necesidades especiales/i, /capacidades diferentes/i, /confinad[oa]s? a/i, /postrad/i])
+    check(!bad.test(t), `${file}: use identity-first Spanish, such as "personas discapacitadas" (found ${bad}). Official names are allowed.`);
 }
 
 // ---------- 5. Design tokens: contrast and AI-default tells ----------
@@ -135,4 +166,5 @@ if (fails.length) {
   for (const f of fails) console.log(`  - ${f}`);
   process.exit(1);
 }
+if (unused.length) console.log(`note: ${unused.length} translation(s) in data/es.js match no current text:\n${unused.map(t => `  - ${t.slice(0, 90)}`).join('\n')}`);
 console.log(`PASS  ${checks} checks: ${n} bodies, ${PRACTICES.length} practices, ${Object.keys(SOURCES).length} sources, checked ${CHECKED_ISO}.`);

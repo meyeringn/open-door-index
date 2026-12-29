@@ -6,7 +6,7 @@
 
 **Can every Philadelphian get in the room?** A nonpartisan, evidence-based scorecard of whether Disabled Philadelphians can take part in public meetings of City Council and ten city boards and commissions.
 
-🌐 **Live index:** https://meyeringn.github.io/open-door-index/
+🌐 **Live index:** https://meyeringn.github.io/open-door-index/ · **En español:** https://meyeringn.github.io/open-door-index/es/
 
 **Data last verified:** November 2026
 

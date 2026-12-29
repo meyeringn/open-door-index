@@ -25,6 +25,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@700&family=Public+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://meyeringn.github.io/open-door-index/">
+<link rel="alternate" hreflang="en" href="https://meyeringn.github.io/open-door-index/">
+<link rel="alternate" hreflang="es" href="https://meyeringn.github.io/open-door-index/es/">
 <style>
 :root{
   --wall:#F4EFE6; --paper:#FFFDF8; --ink:#13202B; --ink-soft:#3D4B57;
@@ -109,6 +111,11 @@ html:not(.js) .js-only{display:none!important}
 @media (prefers-reduced-motion:no-preference){
   .doors.ready .leaf{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 }
+/* Spanish words run longer. Fewer doors per row keeps them whole at the same text size. */
+:lang(es) .door-name{hyphens:manual}
+@media (min-width:1100px){:lang(es) .doors{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:480px){:lang(es) .doors .door-name{margin-left:.1rem;margin-right:.1rem}}
+@media (max-width:374px){:lang(es) .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hero-key{margin:0;padding:1.6rem 0 2.6rem;color:var(--mist);font-size:.95rem;max-width:70ch}
 
 /* sections: set like a posted broadside */
@@ -174,6 +181,7 @@ select{padding:.5rem .6rem;border:2px solid var(--door);border-radius:4px;backgr
 .meter span.m{background:var(--met)}
 .meter span.p{background:repeating-linear-gradient(135deg,var(--partial) 0 4px,#E9D9B6 4px 8px)}
 .body .about{margin:.6rem 0 0;color:var(--ink-soft);max-width:var(--measure)}
+.body .en-name{margin:.2rem 0 0;color:var(--ink-soft);font-size:.9rem}
 .body .note{background:var(--light-2);border-left:5px solid var(--light);padding:.7rem 1rem;margin:0 0 1rem;max-width:var(--measure)}
 @media (max-width:720px){
   .body{padding:0 1rem 1rem}
@@ -292,6 +300,7 @@ footer.site .foot-brand{font-family:var(--serif);font-size:1.4rem;color:#fff;mar
         <li><a href="#standard">The standard</a></li>
         <li><a href="#field">Field checklist</a></li>
         <li><a href="#method">Method</a></li>
+        <li><a href="es/index.html" id="langLink" lang="es" hreflang="es">Español</a></li>
       </ul>
     </nav>
   </div>
@@ -734,6 +743,7 @@ footer.site .foot-brand{font-family:var(--serif);font-size:1.4rem;color:#fff;mar
 </footer>
 
 <script src="data/bodies.js"></script>
+<script src="js/strings.js"></script>
 <script src="js/render.js"></script>
 <script src="js/app.js"></script>
 <!-- Anonymous visit counting (GoatCounter): no cookies, page path only, never form input or query strings -->

@@ -10,11 +10,18 @@ export function loadData(root = new URL('..', import.meta.url)) {
 }
 
 // Loads js/render.js (the same markup functions the browser uses) inside Node.
-export function loadRender(ODI, root = new URL('..', import.meta.url)) {
-  const code = readFileSync(new URL('js/render.js', root), 'utf8');
+export function loadRender(ODI, lang = 'en', root = new URL('..', import.meta.url)) {
   const ctx = { window: {} };
-  vm.runInNewContext(code, ctx, { filename: 'js/render.js' });
-  return ctx.window.ODIRender(ODI);
+  vm.createContext(ctx);
+  for (const f of ['js/strings.js', 'data/es.js', 'js/render.js']) vm.runInContext(readFileSync(new URL(f, root), 'utf8'), ctx, { filename: f });
+  return ctx.window.ODIRender(ODI, lang);
+}
+
+// The Spanish for every piece of data text: { "English text": "Spanish text" }.
+export function loadES(root = new URL('..', import.meta.url)) {
+  const ctx = { window: {} };
+  vm.runInNewContext(readFileSync(new URL('data/es.js', root), 'utf8'), ctx, { filename: 'data/es.js' });
+  return ctx.window.ODI_ES;
 }
 
 // The blocks of index.html that the build fills in, so every finding is in the page itself.
@@ -26,8 +33,8 @@ export function blocks(R) {
   };
 }
 
-export function prerender(html, ODI) {
-  for (const [name, inner] of Object.entries(blocks(loadRender(ODI)))) {
+export function prerender(html, ODI, lang = 'en') {
+  for (const [name, inner] of Object.entries(blocks(loadRender(ODI, lang)))) {
     const re = new RegExp(`(<!-- build:${name} -->)[\\s\\S]*?(<!-- /build:${name} -->)`);
     if (!re.test(html)) throw new Error(`index.html is missing the <!-- build:${name} --> markers`);
     html = html.replace(re, (_, a, b) => `${a}${inner}${b}`);

@@ -2,7 +2,7 @@
 
 I'm a Disabled civic technologist, and I build Open Door Index with Disabled people as the primary user, not an afterthought. This page says what has been tested, what I know still needs work, and how to tell me about a barrier.
 
-**Live tool:** https://meyeringn.github.io/open-door-index/
+**Live tool:** https://meyeringn.github.io/open-door-index/ (Spanish: https://meyeringn.github.io/open-door-index/es/)
 
 ## Target
 
@@ -10,7 +10,7 @@ Open Door Index aims to meet the **Web Content Accessibility Guidelines (WCAG) 2
 
 ## How it's tested
 
-- **Automated:** every change is scanned with axe-core against WCAG 2.0, 2.1, and 2.2 A and AA rules at 1280px, 390px, and 320px, in this repository's own tests ([see the latest results](https://github.com/meyeringn/open-door-index/actions/workflows/validate.yml)). The live site is also scanned weekly with my other tools ([results](https://github.com/meyeringn/meyeringn.github.io/actions/workflows/accessibility-check.yml)).
+- **Automated:** every change is scanned with axe-core against WCAG 2.0, 2.1, and 2.2 A and AA rules at 1280px, 390px, and 320px, in English and Spanish, in this repository's own tests ([see the latest results](https://github.com/meyeringn/open-door-index/actions/workflows/validate.yml)). The live site is also scanned weekly with my other tools ([results](https://github.com/meyeringn/meyeringn.github.io/actions/workflows/accessibility-check.yml)).
 - **On every change:** an offline browser test checks the page at 1280px, 390px, and 320px wide: no sideways scrolling, a skip link first in the tab order, short status messages for sorting instead of re-reading the whole scorecard, and descriptive door links. It also checks that every finding is readable with JavaScript turned off.
 - **Reduced motion:** the tool's single animation turns off when your device asks for reduced motion.
 - **Built in:** Public Sans for all reading text (Libre Caslon only for large headlines and numbers), a high-contrast palette with every color pair checked by `npm test`, status shown by words and symbols, never color alone, and printable report cards.
