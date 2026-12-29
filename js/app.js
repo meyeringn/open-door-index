@@ -1,6 +1,7 @@
 // Open Door Index page logic. All findings live in data/bodies.js (window.ODI).
 // Markup comes from js/render.js; this file wires up the controls. Never put a finding, source, or date here.
-const R = window.ODIRender(window.ODI);
+const R = window.ODIRender(window.ODI, document.documentElement.lang);
+const L = R.L;
 const $ = s => document.querySelector(s);
 
 // The build already wrote every finding into index.html, so the page reads without JavaScript.
@@ -19,8 +20,8 @@ function renderBodies(announce){
   $("#bodies").innerHTML = R.bodies(sort, only);
   // Announce a short summary, not the whole re-rendered scorecard.
   if (announce){
-    const what = only ? `showing only ${window.ODI.PRACTICES.find(p => p.id === only).name.toLowerCase()}` : "showing all nine practices";
-    $("#sortMsg").textContent = `${window.ODI.BODIES.length} bodies sorted ${R.SORT_LABEL[sort]}, ${what}.`;
+    const what = only ? L.onlyMsg(R.ODI.PRACTICES.find(p => p.id === only).name) : L.allMsg;
+    $("#sortMsg").textContent = L.sortMsg(R.ODI.BODIES.length, L.sortLabel[sort], what);
   }
 }
 
@@ -37,17 +38,19 @@ function setupForms(){
   $("#printChecklist").addEventListener("click", () => { document.body.classList.add("print-checklist"); window.print(); });
   $("#copyStandard").addEventListener("click", async () => {
     const text = [...document.querySelectorAll("#standardText p")].map(p => p.textContent).join("\n\n");
-    try { await navigator.clipboard.writeText(text); $("#copyMsg").textContent = "Copied. Paste it into your agenda template."; }
-    catch { $("#copyMsg").textContent = "Copy didn't work in this browser. Select the paragraph and copy it by hand."; }
+    try { await navigator.clipboard.writeText(text); $("#copyMsg").textContent = L.copied; }
+    catch { $("#copyMsg").textContent = L.copyFailed; }
   });
   $("#tipForm").addEventListener("submit", e => {
     e.preventDefault();
     const txt = $("#tipText").value.trim();
-    if (!txt){ $("#tipMsg").textContent = "Describe what you saw first, then write the email."; $("#tipText").focus(); return; }
-    const body = $("#tipBody").selectedOptions[0].text, pr = $("#tipPractice").selectedOptions[0].text;
-    const subject = encodeURIComponent(`Open Door Index tip: ${body}`);
-    const mail = encodeURIComponent(`Body: ${body}\nPractice: ${pr}\n\n${txt}\n`);
-    $("#tipMsg").textContent = "Opening your email app.";
+    if (!txt){ $("#tipMsg").textContent = L.tipEmpty; $("#tipText").focus(); return; }
+    // From the Spanish page, add the English name too, so a tip is easy to match to the data.
+    const picked = (sel, list) => { const o = $(sel).selectedOptions[0], en = list.find(x => x.id === o.value)?.en; return en ? `${o.text} (${en})` : o.text; };
+    const body = picked("#tipBody", R.ODI.BODIES), pr = picked("#tipPractice", R.ODI.PRACTICES);
+    const subject = encodeURIComponent(L.tipSubject(body));
+    const mail = encodeURIComponent(`${L.tipBody}: ${body}\n${L.tipPractice}: ${pr}\n\n${txt}\n`);
+    $("#tipMsg").textContent = L.tipOpening;
     location.href = `mailto:meyeringn@gmail.com?subject=${subject}&body=${mail}`;
   });
 }
@@ -62,6 +65,8 @@ function openFromHash(scroll){
   // On first load the card didn't exist yet when the browser tried to jump to it, so jump now.
   if (scroll) card.scrollIntoView();
 }
+// Switching language keeps your place: a link to one body stays on that body.
+$("#langLink").addEventListener("click", e => { e.currentTarget.hash = location.hash; });
 window.addEventListener("hashchange", () => openFromHash(false));
 window.addEventListener("beforeprint", () => { if (!document.body.classList.contains("print-one")) document.querySelectorAll(".findings-d").forEach(d => d.open = true); });
 // With JavaScript, show the first card's findings and fold the rest, as before.

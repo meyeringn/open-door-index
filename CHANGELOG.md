@@ -5,6 +5,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 - Pin every GitHub Action to an exact commit, add an OpenSSF Scorecard check, a standard row of README badges, and this changelog.
+- Spanish: the whole index at `/es/`, including every finding, "Sus derechos", the access paragraph, the checklist, and the tip form. It works without JavaScript, like the English page. Tests fail if any English text has no Spanish, or if a number, date, or address differs between the two.
 
 ## [v1.2.0] - 2026-12-11
 

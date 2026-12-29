@@ -1,4 +1,4 @@
-"""Browser smoke test for Open Door Index. Opens index.html from disk, offline.
+"""Browser smoke test for Open Door Index. Opens the English and Spanish pages from disk, offline.
 
 Setup once:  pip install playwright && python -m playwright install chromium
 Run:         npm run test:browser      (or: python3 tests/smoke.py)
@@ -10,7 +10,11 @@ import os, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = (ROOT / "index.html").as_uri()
+# The Spanish page runs every check the English page does. "say" holds the words the checks look for.
+PAGES = [
+    {"lang": "en", "file": "index.html", "met": "practices met", "sorted": "sorted from A to Z", "tip": "Describe what you saw first"},
+    {"lang": "es", "file": "es/index.html", "met": "prácticas cumplidas", "sorted": "ordenados de la A a la Z", "tip": "Primero describa lo que vio"},
+]
 SHOTS = os.environ.get("SCREENSHOTS")
 AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -27,7 +31,9 @@ def expect(ok, msg):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for width in (1280, 390, 320):
+    for say, width in [(s, w) for s in PAGES for w in (1280, 390, 320)]:
+        URL = (ROOT / say["file"]).as_uri()
+        first = len(problems)
         page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -44,17 +50,28 @@ with sync_playwright() as p:
         expect(page.locator("#bodies article.body").count() == n, f"{width}px: expected {n} scorecards")
         expect(page.locator("#compareTable tbody tr").count() == n, f"{width}px: expected {n} compare rows")
         name = page.locator("#doors a").first.inner_text()
-        expect("practices met" in name, f"{width}px: door link text should include 'practices met', got {name!r}")
+        expect(say["met"] in name, f"{width}px: door link text should include {say['met']!r}, got {name!r}")
+        expect(page.evaluate("document.documentElement.lang") == say["lang"], f"{width}px: the page should be marked as {say['lang']}")
         expect(page.locator("#bodies[aria-live]").count() == 0, "The scorecard list must not be a live region")
 
         # Sorting and filtering announce a short summary.
         page.select_option("#sort", "az")
-        expect("sorted from A to Z" in page.inner_text("#sortMsg"), "Sort should update the status message")
+        expect(say["sorted"] in page.inner_text("#sortMsg"), "Sort should update the status message")
         page.select_option("#filter", "asl")
         rows = page.locator("#bodies table.practices tbody tr").count()
         expect(rows == n, f"Filter to one practice should leave {n} rows, found {rows}")
         page.select_option("#filter", "")
         page.select_option("#sort", "list")
+        page.click("#tipForm button")
+        expect(say["tip"] in page.inner_text("#tipMsg"), "An empty tip should ask for a description")
+
+        # The language link goes to the other page and keeps your place.
+        page.goto(URL + "#body-council", wait_until="load")
+        page.click("#langLink")
+        page.wait_for_load_state("load")
+        expect(page.evaluate("document.documentElement.lang") != say["lang"] and page.url.endswith("#body-council"), f"{width}px: the language link went to {page.url}")
+        page.goto(URL, wait_until="load")
+        page.wait_for_timeout(200)
 
         # Keyboard: first Tab lands on the skip link.
         page.keyboard.press("Tab")
@@ -98,24 +115,26 @@ with sync_playwright() as p:
 
         if SHOTS:
             pathlib.Path(SHOTS).mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=f"{SHOTS}/open-door-{width}.png", full_page=True)
+            page.screenshot(path=f"{SHOTS}/open-door-{say['lang']}-{width}.png", full_page=True)
         page.close()
+        problems[first:] = [f"{say['lang']} {m}" for m in problems[first:]]
 
     # Without JavaScript every finding is still in the page, and controls that need it are hidden.
-    ctx = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 900})
-    page = ctx.new_page()
-    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
-    page.goto(URL, wait_until="load")
-    n = len(re.findall(r'<article class="body"', (ROOT / "index.html").read_text()))
-    expect(n > 0 and page.locator("#bodies article.body").count() == n, f"No JavaScript: expected {n} scorecards in the page")
-    expect(page.locator("#compareTable tbody tr").count() == n, "No JavaScript: the compare table should be in the page")
-    expect(page.locator("#sourceList li").count() > 0, "No JavaScript: the source list should be in the page")
-    expect(not page.locator("#tipForm").is_visible(), "No JavaScript: the tip form should be hidden")
-    expect(not page.locator("#sort").is_visible(), "No JavaScript: the sort control should be hidden")
-    ctx.close()
+    for say in PAGES:
+        ctx = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 900})
+        page = ctx.new_page()
+        page.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
+        page.goto((ROOT / say["file"]).as_uri(), wait_until="load")
+        n = len(re.findall(r'<article class="body"', (ROOT / say["file"]).read_text(encoding="utf-8")))
+        expect(n > 0 and page.locator("#bodies article.body").count() == n, f"No JavaScript, {say['lang']}: expected {n} scorecards in the page")
+        expect(page.locator("#compareTable tbody tr").count() == n, f"No JavaScript, {say['lang']}: the compare table should be in the page")
+        expect(page.locator("#sourceList li").count() > 0, f"No JavaScript, {say['lang']}: the source list should be in the page")
+        expect(not page.locator("#tipForm").is_visible(), f"No JavaScript, {say['lang']}: the tip form should be hidden")
+        expect(not page.locator("#sort").is_visible(), f"No JavaScript, {say['lang']}: the sort control should be hidden")
+        ctx.close()
     browser.close()
 
 if problems:
     print("FAIL\n" + "\n".join(f"  - {m}" for m in problems))
     sys.exit(1)
-print("PASS  browser smoke test at 1280px, 390px, and 320px")
+print("PASS  browser smoke test in English and Spanish at 1280px, 390px, and 320px")
